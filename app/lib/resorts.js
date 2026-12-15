@@ -204,6 +204,8 @@ export const NO_STAKE_RESORTS = [
   },
 ];
 
+const SNOTEL_CAM_COUNT = CAMS.filter((c) => Boolean(c.snotel?.id)).length;
+
 // Single source of truth for both visible FAQ text on /resorts and FAQPage JSON-LD.
 export const RESORTS_FAQS = [
   {
@@ -228,8 +230,7 @@ export const RESORTS_FAQS = [
   },
   {
     question: "How does SummitCams measure 24-hour snowfall and forecasts?",
-    answer:
-      "Measured 24-hour snowfall and snowpack depth come from hourly USDA NRCS SNOTEL stations paired with 16 of the cameras, using 3-hour median smoothing to filter wind spikes. Next-24-hour snowfall estimates come from elevation-adjusted Open-Meteo forecasts scaled for cold Colorado snow ratios.",
+    answer: `Measured 24-hour snowfall and snowpack depth come from hourly USDA NRCS SNOTEL stations paired with ${SNOTEL_CAM_COUNT} of the cameras, using 3-hour median smoothing to filter wind spikes. Next-24-hour snowfall estimates come from elevation-adjusted Open-Meteo forecasts scaled for cold Colorado snow ratios.`,
   },
   {
     question: "How often do Colorado snow stake webcams update?",
