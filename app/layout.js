@@ -24,6 +24,9 @@ export const metadata = {
   alternates: {
     canonical: "/",
   },
+  verification: {
+    google: "tWyRzPHhQiEWOtKBqn6gGX1Vti9tQM2yGn83w6oDKe4",
+  },
   openGraph: {
     title: "SummitCams | Live Colorado Snow Stake Webcams",
     description: `Live snow stake webcams from ${resorts.length} Colorado ski resorts on one page with USDA SNOTEL readings and daily clear times.`,
