@@ -250,11 +250,12 @@ function TvTile({ cam, bucket, snowIn, hasSnotel, fcstIn, size = "quad", onClick
 function SpotlightHero({ cam, prevCam, bucket, snow, forecast, snotel, onTogglePause, onLoadFail }) {
   const [fullReadyId, setFullReadyId] = useState(null);
   const previewSrc = proxySrc(cam, bucket);
-  const fullSrc = `${previewSrc}&full=1`;
+  const fullSrc = proxySrc(cam, bucket, { full: true });
   const prevSrc = prevCam ? proxySrc(prevCam, bucket) : null;
 
   useEffect(() => {
     setFullReadyId(null);
+    if (fullSrc === previewSrc) return;
     let cancelled = false;
     const hi = new Image();
     hi.onload = () => {
@@ -264,7 +265,7 @@ function SpotlightHero({ cam, prevCam, bucket, snow, forecast, snotel, onToggleP
     return () => {
       cancelled = true;
     };
-  }, [cam.id, fullSrc]);
+  }, [cam.id, fullSrc, previewSrc]);
 
   const snow24 = Math.round(snow[cam.id] || 0);
   const hasSnotel = Boolean(snotel?.[cam.id]);

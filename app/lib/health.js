@@ -76,7 +76,9 @@ export async function checkAllCams() {
       return [cam.id, { ...darkState(cam, { reason: "offline" }), verification: v }];
     }
     const url = upstreamUrl(cam);
-    if (!url) return [cam.id, { state: "ok", verification: v }];
+    // Direct browser-loaded cams (e.g. Cloudflare-fronted hosts that block AWS/Vercel
+    // datacenter IPs) can't be server-probed; client retry + onLoadFail catches real outages.
+    if (cam.direct || !url) return [cam.id, { state: "ok", verification: v }];
     const probe = async () => {
       const res = await fetch(url, {
         headers: upstreamHeaders(new URL(url).hostname),

@@ -183,7 +183,7 @@ export function resortJsonLd(resort) {
   if (photoCam) {
     webPage.primaryImageOfPage = {
       "@type": "ImageObject",
-      url: `${SITE_URL}/api/cam?id=${encodeURIComponent(photoCam.id)}`,
+      url: photoCam.direct ? photoCam.src : `${SITE_URL}/api/cam?id=${encodeURIComponent(photoCam.id)}`,
       caption: `${resort.name} live snow stake webcam (${resort.elevation})`,
     };
   }

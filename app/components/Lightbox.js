@@ -46,7 +46,8 @@ export default function Lightbox({
   if (!cam) return null;
 
   const previewUrl = proxySrc(cam, bucket);
-  const fullUrl = `${previewUrl}&full=1`;
+  const fullUrl = proxySrc(cam, bucket, { full: true });
+  const hasSeparateFull = fullUrl !== previewUrl;
   const nextIn = Math.round(forecast?.[cam.id] || 0);
   const sensor = snotel?.[cam.id] || null;
   const hasMultiple = cams.length > 1;
@@ -161,23 +162,25 @@ export default function Lightbox({
             objectFit: "contain",
             borderRadius: 6,
             background: "#111419",
-            display: fullLoadedId === cam.id ? "none" : "block",
+            display: hasSeparateFull && fullLoadedId === cam.id ? "none" : "block",
           }}
         />
-        <img
-          key={`${cam.id}-full`}
-          src={fullUrl}
-          alt={`${cam.resort} snow stake full resolution`}
-          onLoad={() => setFullLoadedId(cam.id)}
-          style={{
-            maxWidth: "100%",
-            maxHeight: "100%",
-            objectFit: "contain",
-            borderRadius: 6,
-            background: "#111419",
-            display: fullLoadedId === cam.id ? "block" : "none",
-          }}
-        />
+        {hasSeparateFull && (
+          <img
+            key={`${cam.id}-full`}
+            src={fullUrl}
+            alt={`${cam.resort} snow stake full resolution`}
+            onLoad={() => setFullLoadedId(cam.id)}
+            style={{
+              maxWidth: "100%",
+              maxHeight: "100%",
+              objectFit: "contain",
+              borderRadius: 6,
+              background: "#111419",
+              display: fullLoadedId === cam.id ? "block" : "none",
+            }}
+          />
+        )}
       </div>
 
       {/* Bottom info + controls */}

@@ -76,6 +76,9 @@ export const CAMS = [
     snotel: { id: "505:CO:SNTL", name: "Grizzly Peak", elev: "11,110'" },
     seasonal: true,
     stakeClear: "5 AM",
+    // watch.hdrelay.io sits behind Cloudflare, which returns 403 to Vercel/AWS
+    // datacenter IPs while serving CORS-open JPEGs directly to user browsers.
+    direct: true,
     type: "image",
     src: "https://watch.hdrelay.io/api/public/poster/cam_arapahoe_basin_snow_stake_camera_1790623452872",
   },
@@ -143,6 +146,7 @@ export const CAMS = [
     snotel: { id: "564:CO:SNTL", name: "Lake Eldora", elev: "9,700'" },
     seasonal: true,
     stakeClear: "4:30 PM",
+    direct: true,
     type: "image",
     src: "https://watch.hdrelay.io/api/public/poster/cam_eldora___snow_stake_1792456287972",
   },
@@ -443,12 +447,19 @@ export function timecamUpstreamUrl(cam, now = new Date()) {
   return `${cam.baseUrl}/${hour}/${cam.camId}_${Y}_${M}_${D}_${H}_${m}_00_00.jpg`;
 }
 
-// Same-origin proxy URL for a registered cam. Omit per-minute cache-busters on
+// Image URL for a registered cam. Proxied cams omit per-minute cache-busters on
 // initial load so Vercel's CDN s-maxage + stale-while-revalidate serves instant
-// cached frames across visitors; pass `rev` only on background refresh.
-export function proxySrc(cam, rev) {
+// cached frames; `direct: true` cams load straight from their public host (for
+// Cloudflare-fronted hosts that 403 AWS/Vercel datacenter IPs).
+export function proxySrc(cam, rev, opts) {
+  if (cam.direct) {
+    if (!rev) return cam.src;
+    const sep = cam.src.includes("?") ? "&" : "?";
+    return `${cam.src}${sep}r=${rev}`;
+  }
   const r = rev ? `&r=${rev}` : "";
-  return `/api/cam?id=${encodeURIComponent(cam.id)}${r}`;
+  const f = opts?.full ? "&full=1" : "";
+  return `/api/cam?id=${encodeURIComponent(cam.id)}${r}${f}`;
 }
 
 // Upstream image URL for any proxied cam (image or timecam), or null.
